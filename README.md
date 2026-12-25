@@ -11,7 +11,7 @@ creates a project from this scaffold.
 
 ## Sign-Ins
 
-The app runs at `http://localhost:4400` with no keys, and its database starts
+The app runs at `http://localhost:4000` with no keys, and its database starts
 with the demo data of a lawn and landscape company: its customers and their
 properties, four crews, the recurring plans, the jobs of the last months and
 the next four weeks, invoices, payments and journal entries, ending on the
