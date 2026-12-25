@@ -1,0 +1,50 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  .portal-request {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  .portal-request h1 {
+    font-size: var(--text-h2);
+  }
+
+  .portal-request-lede {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* One field to a row, then the button and the line that says the request
+     was sent. */
+  /* The words over the title are the way back to the portal. */
+  .portal-request-back {
+    color: inherit;
+  }
+
+  .portal-request-form {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 28rem;
+  }
+
+  .portal-request-form .button {
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+
+  /* The line keeps its height when it is empty, so nothing moves when it is
+     filled. */
+  .portal-request-status {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .portal-request-status.is-error {
+    color: var(--danger-ink);
+  }
+}

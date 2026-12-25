@@ -1,0 +1,72 @@
+/*
+ * The crew's pages: one bar and one column, for a phone held in one hand.
+ * The bar stays at the top while the day's cards scroll under it.
+ */
+@layer templates {
+  .crew-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--bg);
+  }
+
+  .crew-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: 3.5rem;
+    padding-inline: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .crew-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    min-width: 0;
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  /* The mark of the public site and the sidebar: a square with one corner cut. */
+  .crew-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 6px 6px 6px 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+
+  .crew-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .crew-bar-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /* The page: one column with the same space at each side as the bar. */
+  .crew-main {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-5) var(--space-4) var(--space-12);
+  }
+}

@@ -1,0 +1,22 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { BooksCheckData } from "@elements/accounting-ledger/pages/books-check";
+import { BooksCheck } from "@elements/accounting-ledger/pages/books-check/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-check" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: BooksCheckData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Every rule of the books, checked against the stored rows.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="books-check">
+      <BooksCheck {data} />
+    </SiteLayout>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ReviewData } from "@elements/accounting-ledger/pages/review";
+import { Review } from "@elements/accounting-ledger/pages/review/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-review" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ReviewData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Imported transactions waiting for an account.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="review">
+      <Review
+        {data}
+        links={{
+          rules: "/b/books/rules",
+          equation: "/b/books/equation",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

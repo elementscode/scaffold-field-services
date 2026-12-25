@@ -1,0 +1,9 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  /* On the public site the page is one column under the header. */
+  .two-factor-client {
+    max-width: 42rem;
+    padding-block: var(--space-12);
+  }
+}

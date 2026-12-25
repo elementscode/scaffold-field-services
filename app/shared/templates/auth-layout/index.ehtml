@@ -1,0 +1,24 @@
+import "./style.css";
+
+/**
+ * The frame of a page a person sees before they are signed in: the brand
+ * over one panel in the middle of the window. The default slot is the
+ * page's form, inside the panel. The `below` slot is drawn under the panel,
+ * for something that is not part of the form, such as the demo sign in.
+ */
+<AuthLayout>
+  <main class="auth-page">
+    <div class="auth-column">
+      <a class="auth-brand" href="/" aria-label="Field Services, home">
+        <span class="auth-brand-mark" aria-hidden="true">F</span>
+        <span class="auth-brand-name">Field Services</span>
+      </a>
+
+      <div class="auth-panel">
+        <slot/>
+      </div>
+
+      <slot name="below"/>
+    </div>
+  </main>
+</AuthLayout>

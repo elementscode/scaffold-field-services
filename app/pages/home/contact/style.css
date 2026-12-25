@@ -1,0 +1,52 @@
+@layer templates {
+  /* A way to reach the company: its name on the left and the address beside it. */
+  .home-contact > div {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-8);
+  }
+
+  .home-contact dt {
+    color: var(--ink-soft);
+  }
+
+  .home-contact dd {
+    margin: 0;
+  }
+
+  .home-contact-line {
+    display: block;
+  }
+
+  /* The contact form, under the block's heading: one field to a row, then
+     the button and the line that says the request was sent. */
+  .home-enquiry {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 24rem;
+    margin-top: var(--space-6);
+  }
+
+  .home-block-head .home-enquiry .button {
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+
+  /* The line keeps its height when it is empty, so nothing under the form
+     moves when it is filled. */
+  .home-block-head .home-enquiry-status {
+    min-height: 1.5em;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .home-block-head .home-enquiry-status.is-error {
+    color: var(--danger-ink);
+  }
+
+  @media (max-width: 40rem) {
+    .home-contact > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,42 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TwoFactorSetupData } from "@elements/auth-two-factor/pages/two-factor-setup";
+import { TwoFactorSetup } from "@elements/auth-two-factor/pages/two-factor-setup/template";
+import { Shell } from "#app/shared/site";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+<html lang="en" class="page-account-two-factor-setup" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  viewer: Viewer = NOBODY,
+  data: TwoFactorSetupData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Set up codes from an authenticator app.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout e:if={viewer.office} {shell} active="security">
+      <TwoFactorSetup
+        {data}
+        links={{
+          setup: "/account/twofactor",
+        }}
+      />
+    </SiteLayout>
+    <PublicLayout e:else active={viewer.staff ? "" : "portal"} {viewer}>
+      <div class="page-shell">
+        <div class="two-factor-client">
+          <TwoFactorSetup
+            {data}
+            links={{
+              setup: "/account/twofactor",
+            }}
+          />
+        </div>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

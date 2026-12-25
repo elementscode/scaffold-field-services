@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { PropertyData } from "@elements/work-jobs/pages/property";
+import { Property } from "@elements/work-jobs/pages/property/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { PROPERTIES, customerHref, jobHref } from "#app/shared/work/links";
+
+<html lang="en" class="page-work-property" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: PropertyData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One property: its plans and its visits.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="properties">
+      <Property
+        {data}
+        links={{
+          properties: PROPERTIES,
+          job: jobHref,
+          client: customerHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

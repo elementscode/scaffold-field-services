@@ -1,0 +1,88 @@
+/* The pages before sign in have one form and nothing else, on the same
+   white page as the rest of the app. The form's controls are 40px tall, a
+   step over the app's, with 16px text in the fields, which also stops a
+   phone's browser from zooming in when a field takes focus. The button is
+   the theme's. */
+.auth-page {
+  --control-height: 2.5rem;
+  --input-height: 2.5rem;
+  --button-height: 2.5rem;
+  --text-ui: 1rem;
+  /* The form's heading is the page's, at the size of a panel's title. Its
+     line is as tall as its text, not as tall as a button. */
+  --text-h1: var(--text-xl);
+  --page-header-line: 0px;
+
+  display: grid;
+  place-items: start center;
+  min-height: 100svh;
+  padding: clamp(var(--space-8), 10vh, var(--space-16)) var(--space-4) var(--space-10);
+  background: var(--bg);
+}
+
+.auth-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 25rem;
+}
+
+/* The brand: the mark, then the name over what the app is. */
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2-5);
+  color: inherit;
+  text-decoration: none;
+}
+
+.auth-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--brand-400), var(--brand-600));
+  color: #ffffff;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+.auth-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.auth-brand-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.auth-brand-kind {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* The panel the form sits in: a box with a hairline border. */
+.auth-panel {
+  padding: var(--space-6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+/* The heading, the form and the links under it sit close together. */
+.auth-panel .auth-password-view {
+  gap: var(--space-4);
+}
+
+@media (max-width: 30rem) {
+  .auth-panel {
+    padding: var(--space-5) var(--space-4);
+  }
+}

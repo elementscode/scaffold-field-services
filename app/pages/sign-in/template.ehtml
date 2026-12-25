@@ -1,0 +1,111 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { redirect } from "@elements/app";
+import { signInWithPassword } from "@elements/auth-password";
+import type { SignInData } from "@elements/auth-password/pages/sign-in";
+import { SignIn } from "@elements/auth-password/pages/sign-in/template";
+import { Button } from "@elements/ui/button";
+import { Icon } from "@elements/ui/icon";
+import type { DemoUser } from "#app/demo/users";
+import { Shell } from "#app/shared/site";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+interface DemoState {
+  /** The email of the demo user being signed in, or "". */
+  busy: string;
+  error: string;
+}
+
+/* "MC" for "Maren Calloway". */
+function initials(name: string): string {
+  return name.split(" ").map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
+}
+
+/* One click signs in as the demo user. It calls the password package's own
+   sign-in rpc with the demo email and password, so every step of a sign in
+   still runs. The server answers whether the person is signed in or owes a
+   code, and this page opens what follows, the same two addresses the
+   sign-in form below is given.
+
+   The button shows that it is working while the sign in is checked, and a
+   second tap in that time does nothing. The state is cleared when the
+   server has answered, so a person who comes back to this page with the
+   Back button finds every button as it was. */
+function useDemo(demo: DemoUser, password: string, state: DemoState): void {
+  if (state.busy !== "") {
+    return;
+  }
+
+  state.busy = demo.email;
+  state.error = "";
+
+  try {
+    const result = signInWithPassword({ email: demo.email, password });
+
+    redirect(result.signedIn ? "/signin/continue" : `/signin/verify?challenge=${result.challenge}`);
+  } catch (error) {
+    state.error = (error as Error).message;
+  } finally {
+    state.busy = "";
+  }
+}
+
+<html lang="en" class="page-sign-in" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: SignInData,
+  demoUsers: DemoUser[] = [],
+  demoPassword: string = "",
+  private state: DemoState = { busy: "", error: "" },
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Sign in to Field Services.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <!-- Sign up is closed, so the page never draws the sign-up link. -->
+      <SignIn
+        {data}
+        links={{
+          forgot: "/password/forgot",
+          signUp: "/signin",
+          afterSignIn: "/signin/continue",
+          nextStep: (challenge: string) => `/signin/verify?challenge=${challenge}`,
+        }}
+      />
+
+      <section e:if={demoUsers.length > 0} slot="below" class="demo" aria-labelledby="demo-title">
+        <p class="demo-title" id="demo-title">
+          <span class="demo-rule" aria-hidden="true"></span>
+          <span>Or try the demo</span>
+          <span class="demo-rule" aria-hidden="true"></span>
+        </p>
+
+        <ul class="demo-list">
+          <li e:for={demo of demoUsers}>
+            <Button
+              block
+              variant="outline"
+              class="demo-login"
+              loading={state.busy === demo.email}
+              disabled={state.busy !== "" && state.busy !== demo.email}
+              onclick={() => useDemo(demo, demoPassword, state)}
+            >
+              <span class="demo-initials" aria-hidden="true">{initials(demo.name)}</span>
+              <span class="demo-who">
+                <span class="demo-name">{demo.name}</span>
+                <span class="demo-email">{demo.label} · {demo.email}</span>
+              </span>
+              <Icon name="arrow-right" />
+            </Button>
+          </li>
+        </ul>
+
+        <p class="demo-error" role="alert">{state.error}</p>
+
+        <p class="demo-note">One tap signs you in. Every demo user's password is <code>{demoPassword}</code>.</p>
+      </section>
+    </AuthLayout>
+  </body>
+</html>

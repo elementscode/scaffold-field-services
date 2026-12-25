@@ -1,0 +1,7 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  .pay-page {
+    padding-block: var(--space-10) var(--space-16);
+  }
+}

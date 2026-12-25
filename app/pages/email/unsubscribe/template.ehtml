@@ -1,0 +1,23 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { UnsubscribeData } from "@elements/email/pages/unsubscribe";
+import { Unsubscribe } from "@elements/email/pages/unsubscribe/template";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+<html lang="en" class="page-email-unsubscribe" (
+  viewer: Viewer = NOBODY,
+  data: UnsubscribeData,
+)>
+  <head>
+    <title>{data.title} | Field Services</title>
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {viewer}>
+      <div class="page-shell">
+        <Unsubscribe {data} />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

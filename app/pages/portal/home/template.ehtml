@@ -1,0 +1,166 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { formatDay, invoiceNumber, invoiceStateName, InvoiceState, invoiceState } from "@elements/accounting-invoices/models";
+import { Badge } from "@elements/ui/badge";
+import type { BadgeVariant } from "@elements/ui/badge";
+import { ButtonLink } from "@elements/ui/button";
+import { Card, CardContent } from "@elements/ui/card";
+import { Table, TableCell, TableHead } from "@elements/ui/table";
+import type { ListedJob } from "@elements/work-jobs/models";
+import { JobList } from "@elements/work-jobs/templates/job-list";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import type { PortalData, PortalInvoiceRow, PortalVisit, PortalVisits } from "#app/shared/work/portal";
+
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+function money(cents: number): string {
+  return dollars.format(cents / 100);
+}
+
+function stateVariant(invoice: PortalInvoiceRow, today: string): BadgeVariant {
+  switch (invoiceState(invoice, today)) {
+    case InvoiceState.Overdue:
+      return "danger";
+
+    case InvoiceState.Paid:
+      return "success";
+
+    default:
+      return "outline";
+  }
+}
+
+function owedNote(data: PortalData): string {
+  if (data.open.length === 0) {
+    return "Nothing is owed. Thank you.";
+  }
+
+  return data.open.length === 1 ? "On 1 open invoice" : `On ${data.open.length} open invoices`;
+}
+
+/* A visit as the jobs package's list draws it. The list is given the job's
+   number in place of its id and no price, so neither is in the page. */
+function listed(visit: PortalVisit): ListedJob {
+  return {
+    id: String(visit.number),
+    number: visit.number,
+    status: visit.status,
+    scheduledOn: visit.day === "" ? null : visit.day,
+    startMinute: visit.startMinute,
+    endMinute: visit.endMinute,
+    propertyName: visit.propertyName,
+    addressLine1: visit.addressLine1,
+    serviceName: visit.serviceName,
+    priceCents: null,
+  };
+}
+
+/* The visits to come and the finished ones, which the list divides at today. */
+function listedVisits(visits: PortalVisits): ListedJob[] {
+  return visits.next.concat(visits.past).map(listed);
+}
+
+<html lang="en" class="page-portal" (
+  viewer: Viewer = NOBODY,
+  data: PortalData,
+  visits: PortalVisits = { next: [], past: [] },
+  numberPrefix: string = "INV-",
+)>
+  <head>
+    <title>Customer portal, Field Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal">
+        <header class="portal-head">
+          <div class="stack is-xs">
+            <p class="eyebrow">Customer portal</p>
+            <h1>{data.clientName}</h1>
+            <p class="portal-lede">Signed in as {data.contactName}. Your visits, your invoices and what you owe.</p>
+          </div>
+
+          <ButtonLink variant="primary" href="/portal/request">Ask for a visit</ButtonLink>
+        </header>
+
+        <Card title="Visits" description="The visits to come and the last 20 finished ones.">
+          <CardContent>
+            <JobList jobs={listedVisits(visits)} today={data.today} links={{ job: null }} />
+          </CardContent>
+        </Card>
+
+        <div class="portal-top">
+          <div class="portal-owed">
+            <span class="portal-owed-label">Balance due</span>
+            <span class="portal-owed-value">{money(data.owedCents)}</span>
+            <span class="portal-owed-label">{owedNote(data)}</span>
+          </div>
+
+          <Card title="Open Invoices">
+            <CardContent>
+              <p e:if={data.open.length === 0} class="portal-empty">No invoice is waiting for payment.</p>
+              <Table e:else label="Open invoices">
+                <table>
+                  <thead>
+                    <tr>
+                      <TableHead>Invoice</TableHead>
+                      <TableHead>Due</TableHead>
+                      <TableHead class="portal-status">Status</TableHead>
+                      <TableHead align="end">Balance</TableHead>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr e:for={invoice of data.open}>
+                      <TableCell>
+                        <a class="link-action portal-number" href={`/portal/invoices/${invoice.id}`}>
+                          {invoiceNumber(invoice.number, numberPrefix)}
+                        </a>
+                      </TableCell>
+                      <TableCell class="portal-number">{invoice.dueOn ? formatDay(invoice.dueOn) : ""}</TableCell>
+                      <TableCell class="portal-status">
+                        <Badge variant={stateVariant(invoice, data.today)}>{invoiceStateName(invoice, data.today)}</Badge>
+                      </TableCell>
+                      <TableCell align="end" class="portal-number">{money(invoice.balanceCents)}</TableCell>
+                    </tr>
+                  </tbody>
+                </table>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card title="Paid Invoices" description="The twelve most recent.">
+          <CardContent>
+            <p e:if={data.paid.length === 0} class="portal-empty">No paid invoices yet.</p>
+            <Table e:else label="Paid invoices">
+              <table>
+                <thead>
+                  <tr>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead class="portal-issued">Issued</TableHead>
+                    <TableHead>Paid</TableHead>
+                    <TableHead align="end">Total</TableHead>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr e:for={invoice of data.paid}>
+                    <TableCell>
+                      <a class="link-action portal-number" href={`/portal/invoices/${invoice.id}`}>
+                        {invoiceNumber(invoice.number, numberPrefix)}
+                      </a>
+                    </TableCell>
+                    <TableCell class="portal-number portal-issued">{invoice.issuedOn ? formatDay(invoice.issuedOn) : ""}</TableCell>
+                    <TableCell class="portal-number">{invoice.paidOn ? formatDay(invoice.paidOn) : ""}</TableCell>
+                    <TableCell align="end" class="portal-number">{money(invoice.totalCents)}</TableCell>
+                  </tr>
+                </tbody>
+              </table>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

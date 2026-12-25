@@ -1,0 +1,90 @@
+@import "#app/shared/styles/page.css";
+
+/* The headline numbers, in a row that wraps on a narrow screen. */
+.today-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+/* Two charts beside each other, one under the other on a narrow screen. */
+.today-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+@media (max-width: 60rem) {
+  .today-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The two lists under the charts are each as tall as their own rows, so the
+   shorter list is not a card with an empty half. */
+.today-lists {
+  align-items: start;
+}
+
+/* The second series of the hours chart: the app's color, most of the way to
+   the page. */
+.page-today {
+  --today-quiet: color-mix(in oklab, var(--accent) 32%, var(--bg));
+}
+
+/* Every chart on the page opens what it counts on a click. */
+.today-charts .chart {
+  cursor: pointer;
+}
+
+/* The lists of what is waiting and what is due: one row for each, with a figure at the end. */
+.today-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-list li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.today-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.today-list a:hover {
+  color: var(--accent);
+}
+
+.today-list-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-list-sub {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.today-list-detail {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.today-list-detail.is-late {
+  color: var(--danger-ink);
+}
+
+.today-clear {
+  margin: 0;
+  color: var(--ink-soft);
+}

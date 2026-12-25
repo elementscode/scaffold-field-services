@@ -1,0 +1,29 @@
+import type { TransactionEffect } from "@elements/accounting-ledger";
+import type { Back } from "@elements/accounting-ledger/models";
+import { EquationEffect } from "@elements/accounting-ledger/templates/equation-effect";
+import { Card, CardContent } from "@elements/ui/card";
+
+/**
+ * What a record did to the books: one panel of the accounting equation for
+ * each transaction posted for it. effects is what booksOf returns, and null
+ * draws nothing, for a person who may not read the ledger. back is the page
+ * the panel is on and the words of the link back to it, which a transaction
+ * opened from the panel shows.
+ */
+<BooksPanel (
+  effects: TransactionEffect[] | null,
+  back: Back | undefined = undefined,
+)>
+  <Card e:if={effects !== null} title="Books">
+    <CardContent>
+      <EquationEffect
+        effects={effects ?? []}
+        links={{
+          transaction: (reference: string) => `/b/books/transactions/${reference}`,
+          equation: "/b/books/equation",
+        }}
+        {back}
+      />
+    </CardContent>
+  </Card>
+</BooksPanel>

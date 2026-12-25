@@ -1,0 +1,28 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says what the company does: the three
+ * services, each a name and what a crew does, in one ruled list.
+ */
+<HomeServices>
+  <section class="home-block" id="services" aria-labelledby="home-services-title">
+    <div class="home-block-head">
+      <h2 id="home-services-title">Services</h2>
+    </div>
+
+    <dl class="home-rows home-services">
+      <div>
+        <dt>Mowing</dt>
+        <dd>We mow the lawn, edge the walks and beds, and blow the clippings off the drive.</dd>
+      </div>
+      <div>
+        <dt>Hedges</dt>
+        <dd>We trim hedges and shrubs and haul away the cuttings.</dd>
+      </div>
+      <div>
+        <dt>Cleanups</dt>
+        <dd>We clear leaves, branches and weeds from the beds and the lawn.</dd>
+      </div>
+    </dl>
+  </section>
+</HomeServices>

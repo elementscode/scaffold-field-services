@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { EquationData } from "@elements/accounting-ledger/pages/equation";
+import { Equation } from "@elements/accounting-ledger/pages/equation/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-equation" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: EquationData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The accounting equation: what each transaction changed assets, liabilities and equity by.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="equation">
+      <Equation
+        {data}
+        links={{
+          journal: "/b/books/journal",
+          transaction: (reference: string) => `/b/books/transactions/${reference}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

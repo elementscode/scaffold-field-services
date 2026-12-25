@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TwoFactorData } from "@elements/auth-two-factor/pages/two-factor";
+import { TwoFactor } from "@elements/auth-two-factor/pages/two-factor/template";
+import { Shell } from "#app/shared/site";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+<html lang="en" class="page-two-factor" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: TwoFactorData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Enter the code from your authenticator app.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <TwoFactor
+        {data}
+        links={{
+          signIn: "/signin",
+          afterSignIn: "/signin/continue",
+        }}
+      />
+    </AuthLayout>
+  </body>
+</html>

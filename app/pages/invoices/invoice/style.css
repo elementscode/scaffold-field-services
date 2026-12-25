@@ -1,0 +1,8 @@
+@import "#app/shared/styles/page.css";
+
+/* The Books panel is as wide as the invoice above it. */
+.page-invoices-invoice .invoice-books {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}

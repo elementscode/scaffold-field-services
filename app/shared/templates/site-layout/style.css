@@ -1,0 +1,107 @@
+/* The frame every page shares is <AppShell> from @elements/ui, and the
+   business theme draws its dark sidebar in the hue of --brand. These rules
+   are the app's own marks on it: the area's name in the bar over the page,
+   the brand mark, the quiet text of the sidebar and the signed-in person. */
+.site-bar-area {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* The quiet text of the sidebar is its ink, part of the way to its
+   background. Focus is a light ring, which shows on the dark panel. */
+.sidebar-wrapper {
+  --site-quiet: color-mix(in oklab, var(--sidebar-ink) 66%, var(--sidebar-bg));
+  --sidebar-ring: var(--brand-300);
+}
+
+/* The brand is as tall as its mark, so the menu under it is at the same
+   place when the words are hidden. */
+.site-brand {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--brand-400), var(--brand-600));
+  color: #ffffff;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+}
+
+.site-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.site-brand-name {
+  color: var(--sidebar-accent-ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.site-brand-kind {
+  color: var(--site-quiet);
+  font-size: var(--text-xs);
+}
+
+/* The name over each group is a quiet sentence case label. */
+[data-sidebar="sidebar"] .sidebar-group-label {
+  color: var(--site-quiet);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button .icon {
+  color: var(--site-quiet);
+}
+
+[data-sidebar="sidebar"] .sidebar-menu-button[data-active] .icon {
+  color: var(--brand-300);
+}
+
+/* The signed-in person, at the foot of the sidebar. */
+.site-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--sidebar-ink);
+  font-size: var(--text-sm);
+}
+
+.site-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-user .link-action {
+  color: var(--site-quiet);
+}
+
+/* The person's name over the two ways out: to the customer site, and sign
+   out. */
+.site-user {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.site-user-links {
+  display: flex;
+  gap: var(--space-4);
+}

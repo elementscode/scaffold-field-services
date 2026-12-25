@@ -1,0 +1,148 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { ValidationError } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Textarea } from "@elements/ui/textarea";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import { requestVisit } from "#app/shared/work/portal";
+import type { PortalProperty, PortalService } from "#app/shared/work/portal";
+
+interface Choice {
+  value: string;
+  label: string;
+}
+
+/* The form: what the customer chose and typed, the message under each
+   field the server refused, and whether the request was sent. */
+interface RequestForm {
+  propertyId: string;
+  serviceId: string;
+  preferredOn: string;
+  note: string;
+  errors: Partial<Record<string, string[]>>;
+  sending: boolean;
+  sent: boolean;
+}
+
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+/* "Home, 412 Elm Street, Tampa, FL 33606". */
+function propertyChoices(properties: PortalProperty[]): Choice[] {
+  return properties.map((property) => {
+    return { value: property.id, label: `${property.name}, ${property.address}` };
+  });
+}
+
+/* "Lawn mowing, $65.00". */
+function serviceChoices(services: PortalService[]): Choice[] {
+  return services.map((service) => {
+    return { value: service.id, label: `${service.name}, ${dollars.format(service.priceCents / 100)}` };
+  });
+}
+
+/* What the chosen service is, under its field. */
+function serviceNote(services: PortalService[], form: RequestForm): string {
+  return services.find((service) => service.id === form.serviceId)?.description ?? "";
+}
+
+/* Sends the form. A request the server took empties the day and the note
+   and says so under the button. A refused one keeps what was chosen, with
+   a message under each field that is wrong. */
+function send(form: RequestForm): void {
+  if (form.sending) {
+    return;
+  }
+
+  form.sending = true;
+  form.sent = false;
+
+  try {
+    requestVisit({
+      propertyId: form.propertyId,
+      serviceId: form.serviceId,
+      preferredOn: form.preferredOn,
+      note: form.note,
+    });
+
+    form.preferredOn = "";
+    form.note = "";
+    form.errors = {};
+    form.sent = true;
+  } catch (err) {
+    if (err instanceof ValidationError && err.errors) {
+      form.errors = err.errors;
+    } else {
+      form.errors = { form: ["We could not take your request. Email or call the office."] };
+    }
+  } finally {
+    form.sending = false;
+  }
+}
+
+/* The line under the button: that the request was sent, or why it was not. */
+function statusOf(form: RequestForm): string {
+  if (form.sent) {
+    return "We will confirm the day.";
+  }
+
+  return form.errors.form?.[0] ?? "";
+}
+
+<html lang="en" class="page-portal-request" (
+  viewer: Viewer = NOBODY,
+  clientName: string = "",
+  properties: PortalProperty[] = [],
+  services: PortalService[] = [],
+  today: string = "",
+  private form: RequestForm = {
+    propertyId: properties[0]?.id ?? "",
+    serviceId: services[0]?.id ?? "",
+    preferredOn: "",
+    note: "",
+    errors: {},
+    sending: false,
+    sent: false,
+  },
+)>
+  <head>
+    <title>Ask for a visit, Field Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal-request">
+        <header class="stack is-xs">
+          <p class="eyebrow"><a class="portal-request-back" href="/portal">Customer portal</a></p>
+          <h1>Ask for a visit</h1>
+          <p class="portal-request-lede">{clientName}. Choose the property and the service, and the office sets the day.</p>
+        </header>
+
+        <form class="portal-request-form" onsubmit={() => send(form)}>
+          <Field label="Property" errors={form.errors.propertyId ?? []}>
+            <NativeSelect name="propertyId" value={form.propertyId} options={propertyChoices(properties)} block required />
+          </Field>
+
+          <Field label="Service" description={serviceNote(services, form)} errors={form.errors.serviceId ?? []}>
+            <NativeSelect name="serviceId" value={form.serviceId} options={serviceChoices(services)} block required />
+          </Field>
+
+          <Field label="Preferred Day" description="Leave empty for any day." errors={form.errors.preferredOn ?? []}>
+            <Input type="date" name="preferredOn" value={form.preferredOn} min={today} />
+          </Field>
+
+          <Field label="Note" errors={form.errors.note ?? []}>
+            <Textarea name="note" value={form.note} rows={4} maxlength={4000} />
+          </Field>
+
+          <Button type="submit" variant="primary" size="lg" loading={form.sending}>Ask for a visit</Button>
+          <p class={["portal-request-status", form.sent ? "" : "is-error"]} role="status">{statusOf(form)}</p>
+        </form>
+      </div>
+    </PublicLayout>
+  </body>
+</html>

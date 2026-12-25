@@ -1,0 +1,65 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { InvoiceData } from "@elements/accounting-invoices/pages/invoice";
+import type { InvoiceWithLines } from "@elements/accounting-invoices/models";
+import { InvoiceEditor } from "@elements/accounting-invoices/templates/invoice-editor";
+import type { TransactionEffect } from "@elements/accounting-ledger";
+import { Shell } from "#app/shared/site";
+import { BooksPanel } from "#app/shared/templates/books-panel";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { readInvoiceBooks } from "./books";
+
+/** What the Books panel shows, which is read again after each change to the invoice. */
+interface BooksState {
+  effects: TransactionEffect[] | null;
+}
+
+/* Reads what the invoice has posted to the books again. A Send, a payment
+   and a void each post an entry, and the panel shows it without a reload. A
+   draft that was deleted has no books, and the page is leaving. */
+async function rereadBooks(state: BooksState, invoice: InvoiceWithLines): Promise<void> {
+  if (state.effects === null) {
+    return;
+  }
+
+  try {
+    state.effects = await readInvoiceBooks(invoice.id);
+  } catch {
+    // The panel keeps what it showed. The invoice above it is already right.
+  }
+}
+
+<html lang="en" class="page-invoices-invoice" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: InvoiceData,
+  appUrl: string,
+  books: TransactionEffect[] | null = null,
+  private state: BooksState = { effects: books },
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One invoice: send it, record a payment or void it.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="invoices">
+      <div class="stack is-xl">
+        <InvoiceEditor
+          {data}
+          links={{
+            invoices: "/b/invoices",
+            client: (id: string) => `/b/customers/${id}`,
+            pay: (token: string) => `${appUrl}/pay/${token}`,
+          }}
+          onChange={(invoice: InvoiceWithLines) => rereadBooks(state, invoice)}
+        />
+        <div class="invoice-books">
+          <BooksPanel
+            effects={state.effects}
+            back={{ href: `/b/invoices/${data.invoice.id}`, text: data.title }}
+          />
+        </div>
+      </div>
+    </SiteLayout>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TransactionData } from "@elements/accounting-ledger/pages/transaction";
+import { Transaction } from "@elements/accounting-ledger/pages/transaction/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-transaction" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: TransactionData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One transaction and its entries.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="journal">
+      <Transaction
+        {data}
+        links={{
+          journal: "/b/books/journal",
+          transaction: (reference: string) => `/b/books/transactions/${reference}`,
+          equation: "/b/books/equation",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

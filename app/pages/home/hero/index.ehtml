@@ -1,0 +1,33 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+
+/**
+ * The first block of the home page: what the company does in one sentence,
+ * the way to ask for a visit, and a drawing of a house with a mown lawn.
+ */
+<HomeHero>
+  <section class="home-hero">
+    <div class="home-hero-words">
+      <h1>Lawn and landscape care in Tampa, Florida.</h1>
+      <p class="lede">
+        Our crews mow lawns, trim hedges and clean up yards, on a schedule or for one visit.
+      </p>
+      <div class="home-hero-actions">
+        <ButtonLink variant="primary" size="lg" href="#contact">Ask for a visit</ButtonLink>
+        <a class="home-hero-link" href="#services">See the services</a>
+      </div>
+    </div>
+
+    <figure class="home-sheet">
+      <svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img">
+        <title>A house with a hedge and a mown lawn</title>
+        <path d="M130 170 V90 L200 40 L270 90 V170" />
+        <path d="M185 170 V125 H215 V170" />
+        <path d="M150 105 H172 V127 H150 Z M228 105 H250 V127 H228 Z" />
+        <path class="is-lawn" d="M40 170 H110 M290 170 H360" stroke-width="14" />
+        <path d="M30 180 H370" stroke-width="3" />
+        <path class="is-lawn" d="M40 200 H360 M40 220 H360 M40 240 H360 M40 260 H360" />
+      </svg>
+    </figure>
+  </section>
+</HomeHero>

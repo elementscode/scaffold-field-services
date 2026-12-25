@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { SignUpData } from "@elements/auth-password/pages/sign-up";
+import { SignUp } from "@elements/auth-password/pages/sign-up/template";
+import { Shell } from "#app/shared/site";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+<html lang="en" class="page-sign-up" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: SignUpData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Create the first account.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <SignUp
+        {data}
+        links={{
+          signIn: "/signin",
+          afterSignIn: "/signin/continue",
+          nextStep: (challenge: string) => `/signin/verify?challenge=${challenge}`,
+        }}
+      />
+    </AuthLayout>
+  </body>
+</html>

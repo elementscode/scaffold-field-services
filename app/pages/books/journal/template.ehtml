@@ -1,0 +1,27 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { JournalData } from "@elements/accounting-ledger/pages/journal";
+import { Journal } from "@elements/accounting-ledger/pages/journal/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-journal" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: JournalData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The general journal: every transaction and the entries it posts.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="journal">
+      <Journal
+        {data}
+        links={{
+          transaction: (reference: string) => `/b/books/transactions/${reference}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

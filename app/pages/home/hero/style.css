@@ -1,0 +1,68 @@
+@layer templates {
+  /* The sentence on the left, the drawing on the right, and the drawing
+     under the sentence on a narrow screen. */
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: center;
+    gap: var(--space-12);
+    padding-block: clamp(var(--space-8), 7vw, var(--space-20)) clamp(var(--space-12), 8vw, var(--space-24));
+  }
+
+  .home-hero h1 {
+    max-width: 14em;
+    margin: 0;
+    font-size: var(--text-display);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .home-hero .lede {
+    max-width: 32em;
+    margin: var(--space-6) 0 0;
+  }
+
+  .home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .home-hero-link {
+    font-weight: var(--weight-medium);
+  }
+
+  /* The drawing is on a white sheet with a hairline edge: the house in ink,
+     and the hedge and the stripes of the lawn in the app's color. */
+  .home-sheet {
+    margin: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .home-sheet svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--ink);
+  }
+
+  .home-sheet .is-lawn {
+    stroke: var(--accent);
+  }
+
+  @media (max-width: 56rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+
+    .home-sheet {
+      max-width: 24rem;
+    }
+  }
+}

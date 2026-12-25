@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ClientData } from "@elements/work-clients/pages/client";
+import { Client } from "@elements/work-clients/pages/client/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-clients-client" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ClientData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One customer: contacts and invoices.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="customers">
+      <Client
+        {data}
+        links={{
+          clients: "/b/customers",
+          contact: (id: string) => `/b/contacts/${id}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

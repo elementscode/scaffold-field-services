@@ -1,0 +1,168 @@
+/*
+ * The public site: a header, the page, a footer, each on a page shell of
+ * one width. The site keeps the app's theme, typeface and brand color and
+ * sets a larger scale for headings, text and controls, because a visitor
+ * reads these pages and a person at work scans the business pages.
+ */
+@layer templates {
+  .pub {
+    --text-display: clamp(2.5rem, 1.6rem + 3.8vw, 4.25rem);
+    --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+    --text-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+    --text-h3: 1.25rem;
+    --text-body: 1.0625rem;
+    --text-ui: 1rem;
+    --control-height: 2.75rem;
+    --control-height-sm: 2.25rem;
+    --control-height-lg: 3.25rem;
+    /* The site's buttons are the theme's, a step larger to go with the
+       site's larger text: 40px tall with 16px text, and fields to match. */
+    --button-height: 2.5rem;
+    --button-height-sm: 2.25rem;
+    --button-height-lg: 2.75rem;
+    --input-height: 2.5rem;
+    --input-height-sm: 2.25rem;
+    --input-height-lg: 2.75rem;
+    --button-text-size: 1rem;
+    --tracking-heading: -0.022em;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--bg);
+    font-size: var(--text-body);
+  }
+
+  .pub-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .pub-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: 4rem;
+  }
+
+  .pub-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  /* The mark is the corner of a drawing sheet: a square with one corner cut. */
+  .pub-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px 6px 6px 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+  }
+
+  .pub-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-inline-end: auto;
+  }
+
+  .pub-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .pub-link {
+    color: var(--ink-soft);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .pub-link:hover,
+  .pub-link[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .pub-main {
+    flex: 1;
+  }
+
+  .pub-footer {
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .pub-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-8);
+  }
+
+  .pub-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  .pub-footer-links a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pub-footer-links a:hover {
+    color: var(--ink);
+  }
+
+  /* On a narrow screen the bar keeps the brand and the way in, and the
+     links to the sections of the home page are left to the page itself. */
+  @media (max-width: 44rem) {
+    .pub-nav {
+      display: none;
+    }
+
+    .pub-actions {
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .pub-bar {
+      gap: var(--space-4);
+    }
+
+    /* A smaller name is one line beside the two links of a phone's bar. */
+    .pub-brand {
+      gap: var(--space-2);
+      font-size: var(--text-base);
+    }
+
+    .pub-nav,
+    .pub-actions {
+      gap: var(--space-3);
+    }
+
+    .pub-link {
+      font-size: var(--text-sm);
+    }
+  }
+}

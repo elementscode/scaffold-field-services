@@ -1,0 +1,27 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ForgotData } from "@elements/auth-password/pages/forgot";
+import { Forgot } from "@elements/auth-password/pages/forgot/template";
+import { Shell } from "#app/shared/site";
+import { AuthLayout } from "#app/shared/templates/auth-layout";
+
+<html lang="en" class="page-forgot-password" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ForgotData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Get a link to reset your password.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <AuthLayout>
+      <Forgot
+        {data}
+        links={{
+          signIn: "/signin",
+        }}
+      />
+    </AuthLayout>
+  </body>
+</html>

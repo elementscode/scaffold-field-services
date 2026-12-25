@@ -1,0 +1,65 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+import { signOutFrom } from "#app/shared/sign-out";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+/** The pages of the header. A page names itself so its link is marked. */
+export type PublicPage = "home" | "portal" | "crew" | "";
+
+/**
+ * The frame of every page of the public site: the header with the
+ * company's name, the links and the way in, the page in the slot, and the
+ * footer. A customer who is signed in sees a link to the portal in place of
+ * sign in, the office sees a link to the business application, and a crew
+ * member sees a link to the crew's page.
+ */
+<PublicLayout (
+  active: PublicPage = "",
+  viewer: Viewer = NOBODY,
+)>
+  <div class="pub">
+    <header class="pub-header">
+      <div class="page-shell pub-bar">
+        <a class="pub-brand" href="/" aria-label="Field Services, home">
+          <span class="pub-mark" aria-hidden="true">F</span>
+          <span>Field Services</span>
+        </a>
+
+        <nav class="pub-nav" aria-label="Site">
+          <a class="pub-link" href="/#services">Services</a>
+          <a class="pub-link" href="/#visit">A Visit</a>
+          <a class="pub-link" href="/#contact">Contact</a>
+        </nav>
+
+        <div class="pub-actions" e:if={viewer.signedIn}>
+          <a class="pub-link" href="/signin" onclick={(event) => signOutFrom(event)}>Sign out</a>
+          <ButtonLink e:if={viewer.office} variant="primary" size="sm" href="/b">Business app</ButtonLink>
+          <ButtonLink e:elseif={viewer.staff && active !== "crew"} variant="primary" size="sm" href="/crew">Crew</ButtonLink>
+          <ButtonLink e:elseif={!viewer.staff && active !== "portal"} variant="primary" size="sm" href="/portal">Customer portal</ButtonLink>
+        </div>
+        <div class="pub-actions" e:else>
+          <a class="pub-link" href="/signin">Sign in</a>
+          <ButtonLink variant="primary" size="sm" href="/#contact">Ask for a visit</ButtonLink>
+        </div>
+      </div>
+    </header>
+
+    <main class="pub-main">
+      <slot/>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="page-shell pub-footer-row">
+        <p>Field Services. Lawn and landscape care in Tampa, Florida.</p>
+        <nav class="pub-footer-links" aria-label="Footer">
+          <a href="/#contact">Contact</a>
+          <a e:if={viewer.office} href="/b">Business app</a>
+          <a e:elseif={viewer.staff} href="/crew">Crew</a>
+          <a e:else href="/portal">Customer portal</a>
+          <a e:if={viewer.signedIn} href="/signin" onclick={(event) => signOutFrom(event)}>Sign out</a>
+          <a e:else href="/signin">Sign in</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+</PublicLayout>

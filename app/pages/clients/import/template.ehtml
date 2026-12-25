@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ImportData } from "@elements/work-clients/pages/import";
+import { Import } from "@elements/work-clients/pages/import/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-clients-import" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ImportData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Add customers and their contacts from a CSV file.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="customers">
+      <Import
+        {data}
+        links={{
+          clients: "/b/customers",
+          contacts: "/b/contacts",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

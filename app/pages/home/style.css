@@ -1,0 +1,65 @@
+@import "#app/shared/styles/page.css";
+
+/*
+ * The home page is a column of blocks. Each block is its own template in a
+ * folder beside this file, with its own stylesheet, so a block is removed by
+ * deleting its tag from template.ehtml and its folder. This file holds only
+ * what the blocks share: the frame of a block under the hero.
+ */
+@layer templates {
+  /* A block: a hairline over it, its heading on the left and its content on
+     the right, so every heading on the page starts on one edge. */
+  .home-block {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: start;
+    gap: var(--space-8) var(--space-12);
+    padding-block: clamp(var(--space-10), 6vw, var(--space-16));
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 4rem;
+  }
+
+  .home-block-head h2 {
+    margin: 0;
+    font-size: var(--text-h2);
+    text-wrap: balance;
+  }
+
+  .home-block-head p {
+    max-width: 24em;
+    margin: var(--space-3) 0 0;
+    color: var(--ink-soft);
+  }
+
+  .home-block-head .button {
+    margin-top: var(--space-6);
+  }
+
+  /* A list of rows with a hairline between them: the services, the steps
+     of a visit, the ways to reach the company. */
+  .home-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-rows > * {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .home-rows > *:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .home-rows > *:last-child {
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 56rem) {
+    .home-block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,142 @@
+import "./style.css";
+import { ValidationError } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { Input } from "@elements/ui/input";
+import { Textarea } from "@elements/ui/textarea";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import { sendEnquiry } from "./enquiry";
+
+/** The company's office, from the business block of config.jsoc that every invoice prints. */
+export interface Office {
+  /** The lines of the street address. */
+  lines: string[];
+  phone: string;
+}
+
+/* The address a request for a visit is sent to. */
+const EMAIL = "office@fieldservice.test";
+
+/* The contact form: what the visitor typed, the message under each field the
+   server refused, and whether the request was sent. */
+interface EnquiryForm {
+  name: string;
+  email: string;
+  company: string;
+  note: string;
+  errors: Partial<Record<string, string[]>>;
+  sending: boolean;
+  sent: boolean;
+}
+
+function blankEnquiry(): EnquiryForm {
+  return { name: "", email: "", company: "", note: "", errors: {}, sending: false, sent: false };
+}
+
+/* Sends the form. A request the server took empties the fields and says so
+   under the button. A refused one keeps what was typed, with a message
+   under each field that is wrong. */
+function send(form: EnquiryForm): void {
+  if (form.sending) {
+    return;
+  }
+
+  form.sending = true;
+  form.sent = false;
+
+  try {
+    sendEnquiry({ name: form.name, email: form.email, company: form.company, note: form.note });
+
+    form.name = "";
+    form.email = "";
+    form.company = "";
+    form.note = "";
+    form.errors = {};
+    form.sent = true;
+  } catch (err) {
+    if (err instanceof ValidationError && err.errors) {
+      form.errors = err.errors;
+    } else {
+      form.errors = { form: ["We could not take your request. Email or call the office."] };
+    }
+  } finally {
+    form.sending = false;
+  }
+}
+
+/* The line under the button: that the request was sent, or why it was not. */
+function statusOf(form: EnquiryForm): string {
+  if (form.sent) {
+    return "Sent. The office replies within two working days.";
+  }
+
+  return form.errors.form?.[0] ?? "";
+}
+
+/**
+ * The last block of the home page: a short form that asks for a visit, the
+ * company's office, and the way in for a customer. A sent form is a
+ * customer with the Lead status on the Customers page of the business
+ * application. The office is shown the business application in place of
+ * the customer portal, and a crew member the crew's page.
+ */
+<HomeContact (
+  viewer: Viewer = NOBODY,
+  office: Office = { lines: [], phone: "" },
+  private form: EnquiryForm = blankEnquiry(),
+)>
+  <section class="home-block" id="contact" aria-labelledby="home-contact-title">
+    <div class="home-block-head">
+      <h2 id="home-contact-title">Contact</h2>
+      <p>
+        Tell us the address of the property and what you need. The office replies within two
+        working days.
+      </p>
+
+      <form class="home-enquiry" onsubmit={() => send(form)}>
+        <Field label="Name" errors={form.errors.name ?? []}>
+          <Input name="name" value={form.name} autocomplete="name" required />
+        </Field>
+
+        <Field label="Email" errors={form.errors.email ?? []}>
+          <Input name="email" type="email" value={form.email} autocomplete="email" required />
+        </Field>
+
+        <Field label="Company" errors={form.errors.company ?? []}>
+          <Input name="company" value={form.company} autocomplete="organization" />
+        </Field>
+
+        <Field label="Address and Request" errors={form.errors.note ?? []}>
+          <Textarea name="note" value={form.note} rows={3} maxlength={5000} required />
+        </Field>
+
+        <Button type="submit" variant="primary" size="lg" loading={form.sending}>Send</Button>
+        <p class={["home-enquiry-status", form.sent ? "" : "is-error"]} role="status">{statusOf(form)}</p>
+      </form>
+    </div>
+
+    <dl class="home-rows home-contact">
+      <div>
+        <dt>Email</dt>
+        <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+      </div>
+      <div e:if={office.phone !== ""}>
+        <dt>Phone</dt>
+        <dd>{office.phone}</dd>
+      </div>
+      <div e:if={office.lines.length > 0}>
+        <dt>Office</dt>
+        <dd>
+          <span e:for={line of office.lines} class="home-contact-line">{line}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Customers</dt>
+        <dd e:if={viewer.office}><a href="/b">Open the business app</a></dd>
+        <dd e:elseif={viewer.staff}><a href="/crew">Open the crew page</a></dd>
+        <dd e:elseif={viewer.signedIn}><a href="/portal">Open the customer portal</a></dd>
+        <dd e:else><a href="/portal">Sign in to the customer portal</a> for your invoices.</dd>
+      </div>
+    </dl>
+  </section>
+</HomeContact>

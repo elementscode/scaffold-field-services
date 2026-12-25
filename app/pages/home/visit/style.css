@@ -1,0 +1,44 @@
+@layer templates {
+  /* A step: its number, its name and what happens in it. The number is
+     counted by the list, so removing a step renumbers the ones after it. */
+  .home-visit {
+    counter-reset: home-step;
+  }
+
+  .home-visit li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 12rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    counter-increment: home-step;
+  }
+
+  .home-visit li::before {
+    content: counter(home-step);
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-visit h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .home-visit p {
+    max-width: 34em;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 40rem) {
+    .home-visit li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .home-visit p {
+      grid-column: 2;
+    }
+  }
+}

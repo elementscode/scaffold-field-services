@@ -1,0 +1,33 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says how a visit works: its four steps in
+ * order, each a name and what happens in it. The list is numbered because
+ * the steps happen in this order.
+ */
+<HomeVisit>
+  <section class="home-block" id="visit" aria-labelledby="home-visit-title">
+    <div class="home-block-head">
+      <h2 id="home-visit-title">A Visit</h2>
+    </div>
+
+    <ol class="home-rows home-visit">
+      <li>
+        <h3>Ask</h3>
+        <p>Send the form below with the address and what you need.</p>
+      </li>
+      <li>
+        <h3>Schedule</h3>
+        <p>The office replies with a price and a day.</p>
+      </li>
+      <li>
+        <h3>Visit</h3>
+        <p>A crew does the work on that day.</p>
+      </li>
+      <li>
+        <h3>Invoice</h3>
+        <p>We email the invoice, and you can read it in the customer portal.</p>
+      </li>
+    </ol>
+  </section>
+</HomeVisit>

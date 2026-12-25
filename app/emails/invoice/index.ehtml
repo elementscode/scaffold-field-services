@@ -1,0 +1,28 @@
+import "./style.css";
+import type { InvoiceEmailData } from "@elements/accounting-invoices/models";
+import { InvoiceBody } from "@elements/accounting-invoices/emails/invoice/template";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+
+/**
+ * The email that sends a customer an invoice: the invoices package's body
+ * inside the email package's layout. setup/packages.ts sends it from the
+ * sendInvoice hook, which passes url, the full address of the invoice's
+ * public page.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: InvoiceEmailData,
+  url: string,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email invoice">
+    <Layout data={layout}>
+      <InvoiceBody {data} {url} />
+    </Layout>
+  </body>
+</html>

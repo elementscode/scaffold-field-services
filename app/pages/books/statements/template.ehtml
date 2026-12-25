@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { StatementsData } from "@elements/accounting-ledger/pages/statements";
+import { Statements } from "@elements/accounting-ledger/pages/statements/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-statements" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: StatementsData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The income statement, balance sheet and cash flow statement.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="statements">
+      <Statements
+        {data}
+        links={{
+          journal: "/b/books/journal",
+          equation: "/b/books/equation",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

@@ -1,0 +1,223 @@
+import "./style.css";
+import { Icon, IconName } from "@elements/ui/icon";
+import { AppShell } from "@elements/ui/app-shell";
+import { CommandMenu, CommandMenuItem } from "@elements/ui/command-menu";
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButtonLink,
+  SidebarMenuItem,
+} from "@elements/ui/sidebar";
+import { signOutFrom } from "#app/shared/sign-out";
+import { Shell } from "#app/shared/site";
+
+/** The pages of the sidebar. A page names itself so its link is marked. */
+export type SitePage =
+  | "today"
+  | "board"
+  | "jobs"
+  | "properties"
+  | "plans"
+  | "services"
+  | "crews"
+  | "uninvoiced"
+  | "customers"
+  | "contacts"
+  | "invoices"
+  | "books-check"
+  | "review"
+  | "statements"
+  | "compare"
+  | "journal"
+  | "equation"
+  | "accounts"
+  | "rules"
+  | "users"
+  | "email-log"
+  | "suppressions"
+  | "security"
+  | "";
+
+/** Who a link is shown to: people with the office role, people with the finance role, or the owner. */
+type Audience = "office" | "finance" | "owner";
+
+interface PageLink {
+  page: SitePage;
+  label: string;
+  href: string;
+  icon: IconName;
+  audience: Audience;
+}
+
+/** One area of the business, and the pages in it. */
+interface Area {
+  label: string;
+  pages: PageLink[];
+}
+
+/* The menu of the business application, written by hand. The order follows
+   the work: today, then the jobs (the board, the lists, the price list and
+   the crews, and for finance the finished jobs that wait for an invoice),
+   then the customers and the people at each customer, then
+   billing (the invoices), then the books everything posts to with the
+   reports read from them first, then the record of the email the app sent,
+   then settings. Settings holds only settings: the users and two-factor. No
+   two links share an icon. Each package's README names the path, label and
+   icon of its pages. To add a package's pages, add an area or a row here. */
+const AREAS: Area[] = [
+  {
+    label: "Today",
+    pages: [
+      { page: "today", label: "Today", href: "/b", icon: "layout-dashboard", audience: "office" },
+    ],
+  },
+  {
+    label: "Work",
+    pages: [
+      { page: "board", label: "Board", href: "/b/board", icon: "calendar", audience: "office" },
+      { page: "jobs", label: "Jobs", href: "/b/jobs", icon: "list-checks", audience: "office" },
+      { page: "properties", label: "Properties", href: "/b/properties", icon: "home", audience: "office" },
+      { page: "plans", label: "Plans", href: "/b/plans", icon: "refresh-cw", audience: "office" },
+      { page: "services", label: "Services", href: "/b/services", icon: "clipboard", audience: "office" },
+      { page: "crews", label: "Crews", href: "/b/crews", icon: "share", audience: "office" },
+      { page: "uninvoiced", label: "Uninvoiced", href: "/b/uninvoiced", icon: "clock", audience: "finance" },
+    ],
+  },
+  {
+    label: "Customers",
+    pages: [
+      { page: "customers", label: "Customers", href: "/b/customers", icon: "user", audience: "office" },
+      { page: "contacts", label: "Contacts", href: "/b/contacts", icon: "smartphone", audience: "office" },
+    ],
+  },
+  {
+    label: "Billing",
+    pages: [
+      { page: "invoices", label: "Invoices", href: "/b/invoices", icon: "file-text", audience: "finance" },
+    ],
+  },
+  {
+    label: "Books",
+    pages: [
+      { page: "statements", label: "Statements", href: "/b/books/statements", icon: "trending-up", audience: "finance" },
+      { page: "compare", label: "Compare", href: "/b/books/statements/compare", icon: "move-horizontal", audience: "finance" },
+      { page: "journal", label: "Journal", href: "/b/books/journal", icon: "list-ordered", audience: "finance" },
+      { page: "equation", label: "Equation", href: "/b/books/equation", icon: "variable", audience: "finance" },
+      { page: "accounts", label: "Accounts", href: "/b/books/accounts", icon: "list", audience: "finance" },
+      { page: "review", label: "Pending Transactions", href: "/b/books/review", icon: "inbox", audience: "finance" },
+      { page: "rules", label: "Import Rules", href: "/b/books/rules", icon: "replace", audience: "finance" },
+      { page: "books-check", label: "Books Check", href: "/b/books/check", icon: "shield", audience: "finance" },
+    ],
+  },
+  {
+    label: "Email",
+    pages: [
+      { page: "email-log", label: "Sent Email", href: "/b/email/messages", icon: "mail", audience: "owner" },
+      { page: "suppressions", label: "Suppressed Addresses", href: "/b/email/suppressions", icon: "at-sign", audience: "owner" },
+    ],
+  },
+  {
+    label: "Settings",
+    pages: [
+      { page: "users", label: "Users", href: "/b/users", icon: "user-plus", audience: "owner" },
+      { page: "security", label: "Two-Factor", href: "/account/twofactor", icon: "key", audience: "office" },
+    ],
+  },
+];
+
+/* Whether the signed-in person is shown a link. A page checks access itself:
+   this only keeps the menu to the pages a person can open. */
+function shown(link: PageLink, shell: Shell): boolean {
+  switch (link.audience) {
+    case "finance":
+      return shell.finance === true;
+
+    case "owner":
+      return shell.owner === true;
+
+    default:
+      return shell.office === true;
+  }
+}
+
+/* The areas with the links a person is shown, without the areas left empty. */
+function areasFor(shell: Shell): Area[] {
+  return AREAS
+    .map((area) => ({ label: area.label, pages: area.pages.filter((link) => shown(link, shell)) }))
+    .filter((area) => area.pages.length > 0);
+}
+
+/* Every page a person is shown, for the search menu in the bar over the
+   page: its name, its link, its icon, and its area as the heading. */
+function pagesFor(shell: Shell): CommandMenuItem[] {
+  return areasFor(shell).flatMap((area) => {
+    return area.pages.map((link) => {
+      return {
+        label: link.label,
+        href: link.href,
+        group: area.label,
+        icon: link.icon,
+      };
+    });
+  });
+}
+
+/* The area a page is in, for the bar over the page. */
+function areaOf(active: SitePage): string {
+  const found = AREAS.find((area) => area.pages.some((link) => link.page === active));
+
+  return found?.label ?? "Today";
+}
+
+/**
+ * The frame every signed-in page shares: the sidebar with the areas of the
+ * business, the signed-in person, and the page in the slot.
+ */
+<SiteLayout (
+  active: SitePage = "",
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  fill: boolean = false,
+)>
+  <AppShell open={shell.sidebarOpen} label="Main" fill={fill}>
+    <a slot="brand" class="site-brand" href="/b" aria-label="Field Services Business">
+      <span class="site-brand-mark" aria-hidden="true">F</span>
+      <span class="site-brand-words app-shell-when-open">
+        <span class="site-brand-name">Field Services</span>
+        <span class="site-brand-kind">Business</span>
+      </span>
+    </a>
+
+    <SidebarGroup slot="nav" e:for={area of areasFor(shell)}>
+      <SidebarGroupLabel>{area.label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem e:for={link of area.pages}>
+            <SidebarMenuButtonLink
+              href={link.href}
+              isActive={link.page === active}
+              tooltip={link.label}
+            >
+              <Icon name={link.icon} />
+              <span>{link.label}</span>
+            </SidebarMenuButtonLink>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+
+    <div slot="user" class="site-user app-shell-when-open" e:if={shell.userName !== ""}>
+      <span class="site-user-name">{shell.userName}</span>
+      <span class="site-user-links">
+        <a class="link-action" href="/">Site</a>
+        <a class="link-action" href="/signin" onclick={(event) => signOutFrom(event)}>Sign out</a>
+      </span>
+    </div>
+
+    <p slot="header" class="site-bar-area">{areaOf(active)}</p>
+    <CommandMenu slot="header" items={pagesFor(shell)} />
+
+    <slot/>
+  </AppShell>
+</SiteLayout>

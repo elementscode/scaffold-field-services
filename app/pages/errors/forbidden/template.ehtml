@@ -1,0 +1,18 @@
+import "./style.css";
+import { Button } from "@elements/ui/button";
+import { signOutFrom } from "#app/shared/sign-out";
+
+<html lang="en" class="page-errors-forbidden">
+  <body class="error-page center">
+    <main class="error-panel stack">
+      <p class="eyebrow">Error 403</p>
+      <h1>You do not have access to this page.</h1>
+      <p>Your account does not have the role this page needs. The owner can change your roles on the Users page.</p>
+      <nav class="cluster error-actions">
+        <a href="/signin" class="button is-primary" onclick={(event) => signOutFrom(event)}>Sign in as someone else</a>
+        <a href="/" class="button is-ghost">Home</a>
+        <Button variant="ghost" onclick={() => history.back()}>Go back</Button>
+      </nav>
+    </main>
+  </body>
+</html>

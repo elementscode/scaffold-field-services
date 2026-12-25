@@ -1,0 +1,30 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { UninvoicedData } from "@elements/work-jobs/pages/uninvoiced";
+import { Uninvoiced } from "@elements/work-jobs/pages/uninvoiced/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { customerHref, invoiceHref, jobHref } from "#app/shared/work/links";
+
+<html lang="en" class="page-work-uninvoiced" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: UninvoicedData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The finished jobs that wait for an invoice.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="uninvoiced">
+      <Uninvoiced
+        {data}
+        links={{
+          job: jobHref,
+          client: customerHref,
+          invoice: invoiceHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

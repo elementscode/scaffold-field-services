@@ -1,0 +1,3 @@
+/* Loaded first, so the design system sets the order of its layers before a
+   package stylesheet names one. */
+@import "#app/shared/styles/page.css";

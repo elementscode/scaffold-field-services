@@ -1,0 +1,16 @@
+import "./style.css";
+import { Button } from "@elements/ui/button";
+
+<html lang="en" class="page-errors-unhandled">
+  <body class="error-page center">
+    <main class="error-panel stack">
+      <p class="eyebrow">Error 500</p>
+      <h1>Something went wrong.</h1>
+      <p>We're looking into it. Please try again in a moment.</p>
+      <nav class="cluster error-actions">
+        <Button variant="primary" onclick={() => location.reload()}>Try again</Button>
+        <a href="/" class="button is-ghost">Go home</a>
+      </nav>
+    </main>
+  </body>
+</html>

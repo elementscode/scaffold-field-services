@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { MyDayData } from "@elements/work-jobs/pages/my-day";
+import { MyDay } from "@elements/work-jobs/pages/my-day/template";
+import { CrewLayout } from "#app/shared/templates/crew-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import { crewJobHref } from "#app/shared/work/links";
+
+<html lang="en" class="page-crew-day" (
+  viewer: Viewer = NOBODY,
+  data: MyDayData,
+)>
+  <head>
+    <title>{data.title}, Field Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <CrewLayout {viewer}>
+      <MyDay
+        {data}
+        links={{
+          job: crewJobHref,
+        }}
+      />
+    </CrewLayout>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+import "./style.css";
+import type { ResetEmailData } from "@elements/auth-password/models";
+import { ResetBody } from "@elements/auth-password/emails/reset/template";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+
+/**
+ * The email with a link to choose a new password: the password package's
+ * body inside the email package's layout. setup/packages.ts sends it from
+ * the onResetRequested hook, which passes url, the full address of the
+ * reset page with the reset's token.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: ResetEmailData,
+  url: string,
+)>
+  <head>
+    <title>{data.subject}</title>
+  </head>
+  <body class="email reset">
+    <Layout data={layout}>
+      <ResetBody {data} {url} />
+    </Layout>
+  </body>
+</html>

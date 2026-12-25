@@ -1,0 +1,78 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  /* One column a phone fills, as wide as the crew's day. */
+  .crew-job {
+    width: 100%;
+    max-width: 34rem;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  /* The line a refused Start or Finish is explained on. It keeps its height
+     while it says nothing, so a message never moves the card. */
+  .crew-job-notice {
+    min-height: calc(var(--text-sm) * var(--leading-body));
+    margin: 0;
+    margin-block: calc(var(--space-3) * -1);
+    color: var(--danger-ink);
+    font-size: var(--text-sm);
+  }
+
+  .crew-job-card {
+    min-width: 0;
+    padding: var(--space-4);
+  }
+
+  /* The job's one button, as wide as the card. A finished job says when in
+     the button's place and at its height, so the card is as tall done as it
+     was before. */
+  .crew-job-actions {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-height);
+    margin-block-start: var(--space-3);
+  }
+
+  .crew-job-actions .crew-job-main {
+    flex: 1 1 auto;
+  }
+
+  .crew-job-heading {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-h4);
+  }
+
+  .crew-job-quiet {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .crew-job-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .crew-job-note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .crew-job-note-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-block-start: var(--space-5);
+  }
+
+  .crew-job-note-form .field {
+    width: 100%;
+  }
+}

@@ -1,0 +1,35 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { invoiceNumber } from "@elements/accounting-invoices/models";
+import type { Business, PrintedInvoice } from "@elements/accounting-invoices/models";
+import { InvoiceDocument } from "@elements/accounting-invoices/templates/invoice-document";
+import { Button } from "@elements/ui/button";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+<html lang="en" class="page-portal-invoice" (
+  viewer: Viewer = NOBODY,
+  invoice: PrintedInvoice,
+  business: Business,
+  numberPrefix: string = "INV-",
+  currency: string = "USD",
+  today: string,
+)>
+  <head>
+    <title>{invoiceNumber(invoice.number, numberPrefix)}, Field Services</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="portal" {viewer}>
+      <div class="page-shell portal-invoice">
+        <div class="portal-invoice-bar">
+          <a class="link-action" href="/portal">Back to the portal</a>
+          <Button variant="outline" onclick={() => window.print()}>Print</Button>
+        </div>
+
+        <InvoiceDocument {invoice} {business} {numberPrefix} {currency} {today} />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

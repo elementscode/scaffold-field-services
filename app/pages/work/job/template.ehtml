@@ -1,0 +1,32 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { JobData } from "@elements/work-jobs/pages/job";
+import { Job } from "@elements/work-jobs/pages/job/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { JOBS, boardHref, customerHref, invoiceHref, propertyHref } from "#app/shared/work/links";
+
+<html lang="en" class="page-work-job" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: JobData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One job: its day, crew, notes and invoice.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="jobs">
+      <Job
+        {data}
+        links={{
+          jobs: JOBS,
+          property: propertyHref,
+          client: customerHref,
+          invoice: shell.finance === true ? invoiceHref : null,
+          board: boardHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

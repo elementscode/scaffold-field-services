@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { AccountData } from "@elements/accounting-ledger/pages/account";
+import { Account } from "@elements/accounting-ledger/pages/account/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-books-account" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: AccountData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One account's entries and running balance.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="accounts">
+      <Account
+        {data}
+        links={{
+          accounts: "/b/books/accounts",
+          transaction: (reference: string) => `/b/books/transactions/${reference}`,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

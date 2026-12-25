@@ -1,0 +1,33 @@
+import "./style.css";
+import { Button } from "@elements/ui/button";
+import { signOutFrom } from "#app/shared/sign-out";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+/**
+ * The frame of the crew's pages, made for a phone: a bar with the company's
+ * name and the Sign out button, and the page in the slot. It has no menu,
+ * because a crew member has the day and its jobs and nothing else. A person
+ * of the office who opens a crew's page also has the link back to the
+ * business application.
+ */
+<CrewLayout (
+  viewer: Viewer = NOBODY,
+)>
+  <div class="crew-frame">
+    <header class="crew-bar">
+      <a class="crew-brand" href="/crew" aria-label="Field Services, my day">
+        <span class="crew-mark" aria-hidden="true">F</span>
+        <span class="crew-name">Field Services</span>
+      </a>
+
+      <div class="crew-bar-end">
+        <a e:if={viewer.office} class="link-action" href="/b">Business app</a>
+        <Button size="sm" onclick={(event: Event) => signOutFrom(event)}>Sign out</Button>
+      </div>
+    </header>
+
+    <main class="crew-main">
+      <slot/>
+    </main>
+  </div>
+</CrewLayout>

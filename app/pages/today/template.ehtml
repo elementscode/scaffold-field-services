@@ -1,0 +1,220 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { redirect } from "@elements/app";
+import { EquationBand } from "@elements/accounting-ledger/templates/equation-band";
+import { Card, CardContent } from "@elements/ui/card";
+import type { ChartConfig } from "@elements/ui/chart";
+import { BarChart } from "@elements/ui/chart-bar";
+import { Icon } from "@elements/ui/icon";
+import { StatCard } from "@elements/ui/stat-card";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import { BOARD, JOBS, UNINVOICED, jobsOnHref } from "#app/shared/work/links";
+import type { MoneyFigures, TodayData } from "./today";
+
+const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+const compact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact" });
+
+/* Every chart on the page is drawn in the app's own color, so the page has one hue. */
+const REVENUE: ChartConfig = {
+  revenue: { label: "Invoiced", color: "var(--accent)" },
+};
+
+const AGING: ChartConfig = {
+  owed: { label: "Owed", color: "var(--accent)" },
+};
+
+/* The receivables chart's bars, with the value the invoices page filters by. */
+const AGING_BUCKETS = [
+  { label: "Current", aging: "current" },
+  { label: "1 to 30 days", aging: "days1to30" },
+  { label: "31 to 60 days", aging: "days31to60" },
+  { label: "Over 60 days", aging: "over60" },
+];
+
+function money(cents: number): string {
+  return whole.format(cents / 100);
+}
+
+/* "Dec" for "2026-12". */
+function monthName(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+
+  return new Date(Date.UTC(year, number - 1, 1)).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+}
+
+function revenueNote(figures: MoneyFigures): string {
+  return `${money(figures.revenueLastMonthCents)} last month`;
+}
+
+function paymentsNote(figures: MoneyFigures): string {
+  return figures.payments === 1 ? "In 1 payment" : `In ${figures.payments} payments`;
+}
+
+function jobsNote(jobs: number): string {
+  return jobs === 1 ? "1 job" : `${jobs} jobs`;
+}
+
+function revenuePoints(figures: MoneyFigures) {
+  return figures.months.map((each) => ({ month: monthName(each.month), revenue: each.totalCents / 100 }));
+}
+
+function agingPoints(figures: MoneyFigures) {
+  const cents = [
+    figures.aging.currentCents,
+    figures.aging.days1to30Cents,
+    figures.aging.days31to60Cents,
+    figures.aging.over60Cents,
+  ];
+
+  return AGING_BUCKETS.map((bucket, index) => ({ bucket: bucket.label, owed: cents[index] / 100 }));
+}
+
+/* A click on a chart opens what it counts: a month's invoices, or the invoices of an age. */
+function openMonth(figures: MoneyFigures, index: number): void {
+  redirect(`/b/invoices?month=${figures.months[index].month}`);
+}
+
+function openAging(index: number): void {
+  redirect(`/b/invoices?aging=${AGING_BUCKETS[index].aging}`);
+}
+
+function todayLong(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+<html lang="en" class="page-today" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: TodayData,
+)>
+  <head>
+    <title>Today</title>
+    <meta name="description" content="Receivables, revenue, payments and what needs you today.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="today">
+      <div class="stack is-xl">
+        <header class="stack is-xs">
+          <h1>Today</h1>
+          <p class="lede">{todayLong(data.today)}</p>
+        </header>
+
+        <div class="today-stats">
+          <StatCard
+            label="Scheduled today"
+            value={String(data.jobs.scheduled)}
+            href={jobsOnHref(data.today, "scheduled")}
+          />
+          <StatCard
+            label="In progress"
+            value={String(data.jobs.inProgress)}
+            href={jobsOnHref(data.today, "inProgress")}
+          />
+          <StatCard label="Done today" value={String(data.jobs.done)} href={jobsOnHref(data.today, "done")} />
+          <StatCard
+            label="No crew today"
+            value={String(data.jobs.noCrew)}
+            tone={data.jobs.noCrew > 0 ? "bad" : "good"}
+            href={BOARD}
+          />
+          <StatCard label="No day yet" value={String(data.jobs.noDay)} href={`${JOBS}?status=unscheduled`} />
+          <StatCard
+            e:if={data.uninvoiced}
+            label="Finished, not invoiced"
+            value={money(data.uninvoiced.amountCents)}
+            change={jobsNote(data.uninvoiced.jobs)}
+            href={UNINVOICED}
+          />
+        </div>
+
+        <div class="today-stats" e:if={data.money}>
+          <StatCard
+            label="Receivables"
+            value={money(data.money.outstandingCents)}
+            change={`${money(data.money.overdueCents)} overdue`}
+            tone={data.money.overdueCents > 0 ? "bad" : "good"}
+          />
+          <StatCard
+            label="Revenue this month"
+            value={money(data.money.revenueCents)}
+            change={revenueNote(data.money)}
+            tone={data.money.revenueCents >= data.money.revenueLastMonthCents ? "good" : "neutral"}
+          />
+          <StatCard
+            label="Received in 30 days"
+            value={money(data.money.receivedCents)}
+            change={paymentsNote(data.money)}
+            tone="neutral"
+          />
+        </div>
+
+        <EquationBand
+          e:if={data.money}
+          class="card"
+          amounts={data.money.equation}
+          day={data.today}
+          journal="/b/books/journal"
+          back={{ href: "/b", text: "Today" }}
+          equation="/b/books/equation"
+        />
+
+        <div class="today-charts" e:if={data.money}>
+          <Card title="Revenue" description="Invoiced each month. Click a month for its invoices.">
+            <CardContent>
+              <BarChart
+                data={revenuePoints(data.money)}
+                config={REVENUE}
+                x="month"
+                label="Revenue invoiced by month"
+                onItemClick={(index: number) => openMonth(data.money as MoneyFigures, index)}
+                valueAxis={{ tickFormatter: (value: number) => compact.format(value) }}
+                tooltip={{ formatter: (value: unknown) => whole.format(Number(value)) }}
+                style="height: 16rem"
+              />
+            </CardContent>
+          </Card>
+
+          <Card title="Receivables" description="What customers owe, by how far past due. Click an age for its invoices.">
+            <CardContent>
+              <BarChart
+                data={agingPoints(data.money)}
+                config={AGING}
+                x="bucket"
+                label="Receivables by age"
+                onItemClick={(index: number) => openAging(index)}
+                valueAxis={{ tickFormatter: (value: number) => compact.format(value) }}
+                tooltip={{ formatter: (value: unknown) => whole.format(Number(value)) }}
+                style="height: 16rem"
+              />
+            </CardContent>
+          </Card>
+        </div>
+
+        <div class="today-charts today-lists">
+          <Card title="Needs You" description="What is waiting for a person.">
+            <CardContent>
+              <p e:if={data.waiting.length === 0} class="today-clear">Nothing is waiting.</p>
+              <ul e:else class="today-list">
+                <li e:for={item of data.waiting}>
+                  <a href={item.href}>
+                    <span class="today-list-text">{item.text}</span>
+                    <span class="today-list-detail">{item.detail}</span>
+                    <Icon name="arrow-right" />
+                  </a>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </SiteLayout>
+  </body>
+</html>

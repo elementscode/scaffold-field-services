@@ -1,0 +1,13 @@
+@import "@elements/ui/email";
+
+/* A link drawn as a button in the content of an email. Mail programs
+   resolve no CSS variables, so the values are written out. */
+.email a.button {
+  display: inline-block;
+  padding: 12px 20px;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}

@@ -1,0 +1,24 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { PayData } from "@elements/accounting-invoices/pages/pay";
+import { Pay } from "@elements/accounting-invoices/pages/pay/template";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+<html lang="en" class="page-pay" (
+  viewer: Viewer = NOBODY,
+  data: PayData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout {viewer}>
+      <div class="page-shell pay-page">
+        <Pay {data} />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

@@ -1,0 +1,89 @@
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  .portal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  .portal h1 {
+    font-size: var(--text-h2);
+  }
+
+  /* The customer's name over the page. */
+  .portal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .portal-lede {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  /* What is owed beside the invoices on a wide screen, above them on a narrow one. */
+  .portal-top {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .portal-owed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-6);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+  }
+
+  .portal-owed-label {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .portal-owed-value {
+    font-size: 2rem;
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .portal-number {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .portal-empty {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 52rem) {
+    .portal-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* On a phone the open invoices have no status column and the paid ones
+     no issue day, and the cells of both tables stand closer, so the amount
+     is in view without scrolling the table. An open invoice is in its list
+     because it is not paid. */
+  @media (max-width: 30rem) {
+    .portal-status,
+    .portal-issued {
+      display: none;
+    }
+
+    .portal .table-container {
+      --item-padding-x: var(--space-2);
+      font-size: var(--text-ui-sm);
+    }
+  }
+}
