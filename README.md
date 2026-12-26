@@ -1,3 +1,5 @@
+![The Field Services scaffold's home page, for a lawn and landscape company in Tampa: the headline, an Ask for a visit button and the services it offers.](.github/field-services.png)
+
 # Field Services
 
 For lawn care, HVAC, plumbing, electrical and cleaning companies: customers
