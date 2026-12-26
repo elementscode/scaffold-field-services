@@ -1,1 +1,2 @@
 *.ehtml linguist-language=HTML
+.github export-ignore
